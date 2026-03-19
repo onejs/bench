@@ -1,0 +1,25 @@
+{
+  "name": "one-cardmarket",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "one dev",
+    "build": "one build",
+    "start": "one serve",
+    "start:node": "one serve"
+  },
+  "dependencies": {
+    "@react-navigation/core": "^7.16.1",
+    "@react-navigation/native": "^7.1.33",
+    "@tailwindcss/vite": "^4.2.1",
+    "@tamagui/react-native-web-lite": "^2.0.0-rc.26",
+    "@vxrn/vite-plugin-metro": "^1.12.1",
+    "one": "^1.12.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "^0.83.2",
+    "react-native-web": "^0.21.2",
+    "tailwindcss": "^4.2.1",
+    "vxrn": "^1.12.1"
+  }
+}
