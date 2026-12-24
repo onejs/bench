@@ -1,8 +1,8 @@
 # bench
 
-SSR framework benchmark comparing [One](https://onestack.dev), [TanStack Start](https://tanstack.com/start), [Next.js](https://nextjs.org), and [React Router](https://reactrouter.com).
+Server rendering benchmark of [One](https://onestack.dev), [TanStack Start](https://tanstack.com/start) and [Next.js](https://nextjs.org): the same shop, with the same data and pages, on one machine.
 
-Based on [Platformatic's benchmark methodology](https://blog.platformatic.dev/react-ssr-framework-benchmark-tanstack-start-react-router-nextjs), extended with a One implementation and local benchmarking.
+The apps come from [Platformatic's benchmark](https://blog.platformatic.dev/react-ssr-framework-benchmark-tanstack-start-react-router-nextjs). This repository adds the One version.
 
 ## Application
 
@@ -17,37 +17,33 @@ Each framework implements the same e-commerce trading card marketplace with:
 
 | Directory | Framework | Server |
 |-----------|-----------|--------|
-| `one/` | One | Hono |
-| `tanstack/` | TanStack Start | Nitro/h3 |
-| `next/` | Next.js | next start |
-| `react-router/` | React Router v7 | Express |
+| `one/` | One | Bun, and Node |
+| `tanstack/` | TanStack Start | Node |
+| `next/` | Next.js | Node |
 
-## Quick Start
+## Run it
 
-### Local Benchmark (One vs TanStack)
+On GitHub: Actions, Benchmark, Run workflow. It takes a One version, runs on a free standard runner and puts the report on the run's summary page.
+
+On your machine, with Node 24 and [One](https://onestack.dev/docs/installation) installed:
 
 ```sh
-# install dependencies
-cd one && npm install && cd ..
-cd tanstack && npm install && cd ..
-
-# build both
-cd one && npm run build && cd ..
-cd tanstack && npm run build && cd ..
-
-# run benchmark
-./bench-local.sh
+for app in . one tanstack next; do (cd $app && npm ci); done
+node bench.mjs
 ```
 
-### Configuration
+`bench.mjs` builds each app three times, checks that every app renders the same content on every page, and then loads one server at a time. Each round runs every server on the same URLs, and the next round reverses the order.
 
-| Variable | Default | Description |
+| Variable | Default | |
 |----------|---------|-------------|
-| `DURATION` | `30` | Seconds per route test |
-| `CONNECTIONS` | `100` | Concurrent connections |
-| `DB_DELAY_ENABLED` | `true` | Enable simulated DB latency |
-| `DB_DELAY_MIN` | `1` | Minimum delay (ms) |
-| `DB_DELAY_MAX` | `5` | Maximum delay (ms) |
+| `ROUNDS` | `4` | Times each server runs |
+| `SECONDS` | `5` | Seconds per page |
+| `CONNECTIONS` | `50` | Concurrent connections |
+| `ONLY` | all | Some of `one-bun,one-node,tanstack,next` |
+| `SKIP_BUILD` | | Set it to use the builds that are there |
+| `DB_DELAY_MIN`, `DB_DELAY_MAX` | `1`, `5` | Database delay in ms. `DB_DELAY_ENABLED=false` turns it off |
+
+The load generator shares the machine with the server, so compare the frameworks with each other and not with another machine's numbers.
 
 ### EKS Benchmark (all frameworks)
 
@@ -64,10 +60,6 @@ Shared test data lives in `data/` and is symlinked into each framework directory
 ```sh
 npx tsx lib/generate-data.ts
 ```
-
-## Results
-
-See [BENCHMARK-TABLES.md](./BENCHMARK-TABLES.md) for benchmark results and feature comparison.
 
 ## License
 

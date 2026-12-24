@@ -12,11 +12,11 @@
     "@platformatic/next": "^3.39.0",
     "@platformatic/runtime": "^3.39.0",
     "@platformatic/watt-extra": "^1.10.0",
-    "next": "^16.2.0-canary.66",
+    "next": "16.5.3",
     "platformatic": "^3.39.0",
     "pm2": "^6.0.0",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "wattpm": "^3.39.0"
   },
   "devDependencies": {

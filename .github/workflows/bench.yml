@@ -1,0 +1,45 @@
+name: Benchmark
+
+# a public repository's standard runners are free. the report is on the run's summary page
+on:
+  workflow_dispatch:
+    inputs:
+      one:
+        description: One version
+        default: latest
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install One
+        env:
+          ONE_VERSION: ${{ inputs.one || 'latest' }}
+        run: |
+          curl -fsSL https://onestack.dev/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install the apps
+        run: for app in . one tanstack next; do (cd $app && npm ci --no-audit --no-fund) & pids+=($!); done; for pid in "${pids[@]}"; do wait $pid; done
+      - name: Measure
+        run: node bench.mjs
+      - name: Report
+        run: cat RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            RESULTS.md
+            results.json

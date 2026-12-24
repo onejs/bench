@@ -9,30 +9,19 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SellersRouteImport } from './routes/sellers'
-import { Route as SearchRouteImport } from './routes/search'
-import { Route as GamesRouteImport } from './routes/games'
-import { Route as CartRouteImport } from './routes/cart'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as StaticCardsIdRouteImport } from './routes/static-cards.$id'
-import { Route as SetsSlugRouteImport } from './routes/sets.$slug'
-import { Route as SellersSlugRouteImport } from './routes/sellers.$slug'
-import { Route as GamesSlugRouteImport } from './routes/games.$slug'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as GamesRouteImport } from './routes/games'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as SellersRouteImport } from './routes/sellers'
 import { Route as CardsIdRouteImport } from './routes/cards.$id'
+import { Route as GamesSlugRouteImport } from './routes/games.$slug'
+import { Route as SellersSlugRouteImport } from './routes/sellers.$slug'
+import { Route as SetsSlugRouteImport } from './routes/sets.$slug'
 
-const SellersRoute = SellersRouteImport.update({
-  id: '/sellers',
-  path: '/sellers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesRoute = GamesRouteImport.update({
-  id: '/games',
-  path: '/games',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -40,34 +29,39 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const GamesRoute = GamesRouteImport.update({
+  id: '/games',
+  path: '/games',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaticCardsIdRoute = StaticCardsIdRouteImport.update({
-  id: '/static-cards/$id',
-  path: '/static-cards/$id',
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SetsSlugRoute = SetsSlugRouteImport.update({
-  id: '/sets/$slug',
-  path: '/sets/$slug',
+const SellersRoute = SellersRouteImport.update({
+  id: '/sellers',
+  path: '/sellers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SellersSlugRoute = SellersSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => SellersRoute,
+const CardsIdRoute = CardsIdRouteImport.update({
+  id: '/cards/$id',
+  path: '/cards/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const GamesSlugRoute = GamesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => GamesRoute,
 } as any)
-const CardsIdRoute = CardsIdRouteImport.update({
-  id: '/cards/$id',
-  path: '/cards/$id',
+const SellersSlugRoute = SellersSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => SellersRoute,
+} as any)
+const SetsSlugRoute = SetsSlugRouteImport.update({
+  id: '/sets/$slug',
+  path: '/sets/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -81,7 +75,6 @@ export interface FileRoutesByFullPath {
   '/games/$slug': typeof GamesSlugRoute
   '/sellers/$slug': typeof SellersSlugRoute
   '/sets/$slug': typeof SetsSlugRoute
-  '/static-cards/$id': typeof StaticCardsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,7 +86,6 @@ export interface FileRoutesByTo {
   '/games/$slug': typeof GamesSlugRoute
   '/sellers/$slug': typeof SellersSlugRoute
   '/sets/$slug': typeof SetsSlugRoute
-  '/static-cards/$id': typeof StaticCardsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,7 +98,6 @@ export interface FileRoutesById {
   '/games/$slug': typeof GamesSlugRoute
   '/sellers/$slug': typeof SellersSlugRoute
   '/sets/$slug': typeof SetsSlugRoute
-  '/static-cards/$id': typeof StaticCardsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,7 +111,6 @@ export interface FileRouteTypes {
     | '/games/$slug'
     | '/sellers/$slug'
     | '/sets/$slug'
-    | '/static-cards/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -132,7 +122,6 @@ export interface FileRouteTypes {
     | '/games/$slug'
     | '/sellers/$slug'
     | '/sets/$slug'
-    | '/static-cards/$id'
   id:
     | '__root__'
     | '/'
@@ -144,7 +133,6 @@ export interface FileRouteTypes {
     | '/games/$slug'
     | '/sellers/$slug'
     | '/sets/$slug'
-    | '/static-cards/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -155,30 +143,15 @@ export interface RootRouteChildren {
   SellersRoute: typeof SellersRouteWithChildren
   CardsIdRoute: typeof CardsIdRoute
   SetsSlugRoute: typeof SetsSlugRoute
-  StaticCardsIdRoute: typeof StaticCardsIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sellers': {
-      id: '/sellers'
-      path: '/sellers'
-      fullPath: '/sellers'
-      preLoaderRoute: typeof SellersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games': {
-      id: '/games'
-      path: '/games'
-      fullPath: '/games'
-      preLoaderRoute: typeof GamesRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -188,33 +161,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/games': {
+      id: '/games'
+      path: '/games'
+      fullPath: '/games'
+      preLoaderRoute: typeof GamesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/static-cards/$id': {
-      id: '/static-cards/$id'
-      path: '/static-cards/$id'
-      fullPath: '/static-cards/$id'
-      preLoaderRoute: typeof StaticCardsIdRouteImport
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sets/$slug': {
-      id: '/sets/$slug'
-      path: '/sets/$slug'
-      fullPath: '/sets/$slug'
-      preLoaderRoute: typeof SetsSlugRouteImport
+    '/sellers': {
+      id: '/sellers'
+      path: '/sellers'
+      fullPath: '/sellers'
+      preLoaderRoute: typeof SellersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sellers/$slug': {
-      id: '/sellers/$slug'
-      path: '/$slug'
-      fullPath: '/sellers/$slug'
-      preLoaderRoute: typeof SellersSlugRouteImport
-      parentRoute: typeof SellersRoute
+    '/cards/$id': {
+      id: '/cards/$id'
+      path: '/cards/$id'
+      fullPath: '/cards/$id'
+      preLoaderRoute: typeof CardsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/games/$slug': {
       id: '/games/$slug'
@@ -223,11 +196,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesSlugRouteImport
       parentRoute: typeof GamesRoute
     }
-    '/cards/$id': {
-      id: '/cards/$id'
-      path: '/cards/$id'
-      fullPath: '/cards/$id'
-      preLoaderRoute: typeof CardsIdRouteImport
+    '/sellers/$slug': {
+      id: '/sellers/$slug'
+      path: '/$slug'
+      fullPath: '/sellers/$slug'
+      preLoaderRoute: typeof SellersSlugRouteImport
+      parentRoute: typeof SellersRoute
+    }
+    '/sets/$slug': {
+      id: '/sets/$slug'
+      path: '/sets/$slug'
+      fullPath: '/sets/$slug'
+      preLoaderRoute: typeof SetsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -262,7 +242,6 @@ const rootRouteChildren: RootRouteChildren = {
   SellersRoute: SellersRouteWithChildren,
   CardsIdRoute: CardsIdRoute,
   SetsSlugRoute: SetsSlugRoute,
-  StaticCardsIdRoute: StaticCardsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
