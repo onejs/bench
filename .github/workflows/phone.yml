@@ -1,0 +1,95 @@
+name: Phone app
+
+# cold start and memory of one phone app in One and in React Native, on an android emulator. the report is on the run's
+# summary page. the app and its ports are Saldoa's, fetched when it runs
+on:
+  workflow_dispatch:
+    inputs:
+      one:
+        description: One version
+        default: latest
+  pull_request:
+    paths: ['phone/**', '.github/workflows/phone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SALDOA: 46d6a1c9fbd7867785f1aab9b2f92b86ed78c8ae
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        app: [one, reactnative]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: pythonhubdev/saldoa-mobile-bench
+          ref: ${{ env.SALDOA }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.app == 'reactnative'
+      - name: Build with One
+        if: matrix.app == 'one'
+        working-directory: apps/one
+        env:
+          ONE_VERSION: ${{ inputs.one || 'latest' }}
+        run: |
+          curl -fsSL https://onestack.dev/install.sh | sh
+          ~/.local/bin/one --version | tee version.txt
+          ~/.local/bin/one build --target android-x86_64
+          cp .one/native/android-x86_64/app.apk "$RUNNER_TEMP/one.apk"
+      - name: Build with React Native
+        if: matrix.app == 'reactnative'
+        working-directory: apps/reactnative
+        run: |
+          bun install --frozen-lockfile
+          cd android
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=x86_64
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/reactnative.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-apk
+          path: ${{ runner.temp }}/${{ matrix.app }}.apk
+          if-no-files-found: error
+
+  measure:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          merge-multiple: true
+      - name: Start an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk=$ANDROID_HOME/cmdline-tools/latest/bin image='system-images;android-36;google_apis;x86_64'
+          yes | $sdk/sdkmanager --install emulator platform-tools "$image" > /dev/null
+          echo no | $sdk/avdmanager create avd -n phone -k "$image" -d pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -gpu swiftshader > emulator.log 2>&1 &
+          $ANDROID_HOME/platform-tools/adb wait-for-device
+          timeout 300 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          $ANDROID_HOME/platform-tools/adb shell 'svc power stayon true; input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'
+          sleep 20
+      - name: Measure
+        run: node phone/run.mjs one=one.apk reactnative=reactnative.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-results
+          path: |
+            PHONE.md
+            phone-results.json
+            *.png
+            emulator.log
