@@ -17,7 +17,7 @@ Each framework implements the same e-commerce trading card marketplace with:
 
 | Directory | Framework | Server |
 |-----------|-----------|--------|
-| `one/` | One | Bun, and Node |
+| `one/` | One | Bun |
 | `tanstack/` | TanStack Start | Node |
 | `next/` | Next.js | Node |
 
@@ -39,7 +39,7 @@ node bench.mjs
 | `ROUNDS` | `4` | Times each server runs |
 | `SECONDS` | `5` | Seconds per page |
 | `CONNECTIONS` | `50` | Concurrent connections |
-| `ONLY` | all | Some of `one-bun,one-node,tanstack,next` |
+| `ONLY` | all | Some of `one,tanstack,next` |
 | `SKIP_BUILD` | | Set it to use the builds that are there |
 | `DB_DELAY_MIN`, `DB_DELAY_MAX` | `1`, `5` | Database delay in ms. `DB_DELAY_ENABLED=false` turns it off |
 

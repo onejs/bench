@@ -2,7 +2,7 @@
 // every round runs each server on the same urls and the next round reverses the order, so a machine that
 // speeds up or slows down meanwhile does not favor one of them. compare the ratios, not the raw numbers
 //
-//   ROUNDS=4 SECONDS=5 CONNECTIONS=50 ONLY=one-bun,next SKIP_BUILD=1 node bench.mjs
+//   ROUNDS=4 SECONDS=5 CONNECTIONS=50 ONLY=one,next SKIP_BUILD=1 node bench.mjs
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
@@ -27,8 +27,7 @@ const apps = {
   next: { out: ['.next'], build: ['npm', 'run', 'build'], version: () => version('next', 'next') },
 }
 const servers = [
-  { id: 'one-bun', app: 'one', name: 'One on Bun', start: [one, 'serve'] },
-  { id: 'one-node', app: 'one', name: 'One on Node', start: ['node', 'dist/server/serve.mjs'] },
+  { id: 'one', app: 'one', name: 'One', start: [one, 'serve'] },
   { id: 'tanstack', app: 'tanstack', name: 'TanStack Start', start: ['node', '.output/server/index.mjs'] },
   { id: 'next', app: 'next', name: 'Next.js', start: ['node', 'node_modules/next/dist/bin/next', 'start'] },
 ].filter(({ id }) => !ONLY || ONLY.split(',').includes(id))
