@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         app: [one, reactnative]
     steps:
@@ -43,7 +44,9 @@ jobs:
           ONE_VERSION: ${{ inputs.one || 'latest' }}
         run: |
           curl -fsSL https://onestack.dev/install.sh | sh
-          ~/.local/bin/one --version | tee version.txt
+          ~/.local/bin/one --version
+          # the runner's own command line tools are too old for one
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install 'cmdline-tools;latest' 'build-tools;37.0.0' 'platforms;android-37.0' > /dev/null
           ~/.local/bin/one build --target android-x86_64
           cp .one/native/android-x86_64/app.apk "$RUNNER_TEMP/one.apk"
       - name: Build with React Native
