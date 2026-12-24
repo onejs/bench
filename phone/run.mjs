@@ -13,7 +13,10 @@ const apps = process.argv.slice(2).map((arg) => ({ id: arg.split('=')[0], apk: a
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 26 })
 const shell = (command) => adb('shell', command)
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
-const median = (all) => [...all].sort((a, b) => a - b)[all.length >> 1]
+const median = (all) => {
+  const sorted = [...all].sort((a, b) => a - b), middle = sorted.length >> 1
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
 const pss = (name) => Number(/TOTAL PSS:\s+(\d+)/.exec(shell(`dumpsys meminfo ${name}`))[1]) / 1024
 
 async function find(label) {
@@ -33,7 +36,7 @@ async function find(label) {
 const screenshot = (name) => writeFileSync(`${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 }))
 
 for (const app of apps) {
-  Object.assign(app, { package: `in.saldoa.bench.${app.id}`, start: [], ready: [], welcome: [], home: [], activity: [] })
+  Object.assign(app, { package: `in.saldoa.bench.${app.id}`, ready: [], welcome: [], home: [], activity: [] })
   adb('install', '-r', app.apk)
   shell(`cmd package compile -m speed -f ${app.package}`)
   app.activityName = shell(`cmd package resolve-activity --brief ${app.package}`).trim().split('\n').pop()
@@ -45,13 +48,13 @@ for (let round = 0; round <= rounds; round++) {
     shell(`am force-stop ${app.package}`)
     await sleep(1500)
     adb('logcat', '-c')
-    const time = Number(/TotalTime: (\d+)/.exec(shell(`am start -W -n ${app.activityName}`))[1])
+    shell(`am start -W -n ${app.activityName}`)
     await sleep(round > 3 ? 1500 : 4000)
     // from android's start request to the app's own line for the welcome screen
     const log = adb('logcat', '-d', '-v', 'epoch')
     const asked = /^\s*([\d.]+) .*START u0 .*in\.saldoa\.bench/m.exec(log), ready = /^\s*([\d.]+) .*SALDOABENCH welcome_ready/m.exec(log)
     if (!asked || !ready) throw new Error(`${app.id} logged no welcome screen`)
-    if (round) app.start.push(time), app.ready.push((ready[1] - asked[1]) * 1000)
+    if (round) app.ready.push((ready[1] - asked[1]) * 1000)
     if (round > 3) continue
     const welcome = pss(app.package)
     const [x, y] = (app.login ??= await find('Log in'))
@@ -70,7 +73,7 @@ for (let round = 0; round <= rounds; round++) {
     if (!round) screenshot(`${app.id}-flung`)
     if (round) [app.welcome, app.home, app.activity].forEach((all, at) => all.push([welcome, home, pss(app.package)][at]))
   }
-  console.log(`round ${round} of ${rounds}`, apps.map((app) => `${app.id} ${app.start.at(-1) ?? 'warm'}`).join(', '))
+  console.log(`round ${round} of ${rounds}`, apps.map((app) => `${app.id} ${app.ready.at(-1)?.toFixed(0) ?? 'warm'}`).join(', '))
 }
 
 const range = (all) => `${median(all).toFixed(0)} (${Math.min(...all).toFixed(0)}-${Math.max(...all).toFixed(0)})`
@@ -81,8 +84,7 @@ ${new Date().toISOString().slice(0, 16)}Z on ${cpus()[0].model}, ${cpus().length
 
 | Lower is better | ${apps.map((app) => app.id).join(' | ')} |
 | --- |${' ---: |'.repeat(apps.length)}
-${row('Cold start to the first frame, ms', 'start')}
-${row('Cold start to the Welcome screen, by the app itself, ms', 'ready')}
+${row('Cold start to the Welcome screen, ms', 'ready')}
 ${row('Memory on Welcome, MB', 'welcome')}
 ${row('Memory on Home, MB', 'home')}
 ${row('Memory after 6 flings of a 10,000 row list, MB', 'activity')}
