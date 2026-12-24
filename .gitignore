@@ -30,3 +30,7 @@ tests/test-results/
 
 # Internal docs
 PLAN.md
+
+# bench.mjs writes these
+/RESULTS.md
+/results.json
