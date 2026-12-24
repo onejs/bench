@@ -78,10 +78,12 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sdk=$ANDROID_HOME/cmdline-tools/latest/bin image='system-images;android-36;google_apis;x86_64'
           yes | $sdk/sdkmanager --install emulator platform-tools "$image" > /dev/null
+          # the runner's tools and the emulator look in different folders by default
+          export ANDROID_AVD_HOME=$HOME/.android/avd && mkdir -p $ANDROID_AVD_HOME
           echo no | $sdk/avdmanager create avd -n phone -k "$image" -d pixel_7
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 -gpu swiftshader > emulator.log 2>&1 &
-          $ANDROID_HOME/platform-tools/adb wait-for-device
+          timeout 120 $ANDROID_HOME/platform-tools/adb wait-for-device || { cat emulator.log; exit 1; }
           timeout 300 bash -c 'until [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           $ANDROID_HOME/platform-tools/adb shell 'svc power stayon true; input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'
           sleep 20
