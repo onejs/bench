@@ -61,6 +61,12 @@ Shared test data lives in `data/` and is symlinked into each framework directory
 npx tsx lib/generate-data.ts
 ```
 
+## Phone app
+
+`phone/run.mjs` compares cold start and memory of one phone app in One and React Native on an Android emulator. The app is [Saldoa's](https://github.com/pythonhubdev/saldoa-mobile-bench), fetched when it runs. GitHub's free runners have no GPU, so it does not measure smoothness.
+
+Run the **Phone app** workflow, or `node phone/run.mjs one=one.apk reactnative=reactnative.apk` with an emulator connected.
+
 ## License
 
 MIT

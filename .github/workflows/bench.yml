@@ -8,6 +8,7 @@ on:
         description: One version
         default: latest
   pull_request:
+    paths-ignore: ['phone/**', '.github/workflows/phone.yml']
 
 permissions:
   contents: read
